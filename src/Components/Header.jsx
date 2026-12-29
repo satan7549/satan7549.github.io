@@ -1,105 +1,105 @@
 import {
+  Box,
   Button,
-  Grid,
+  Flex,
   Heading,
-  GridItem,
   Image,
   Link,
-  Box,
-  Flex,
+  Text,
 } from "@chakra-ui/react";
-import { useEffect, useRef } from "react";
-import { init } from "ityped";
-import CoderBoy from "../Utilities/coder_boy.gif";
+import { BsGithub, BsLinkedin } from "react-icons/bs";
+import { MdOutlineEmail } from "react-icons/md";
+import ProfileImage from "../Utilities/My_Img.png";
+import { startResumeDownload } from "../Utilities/resumeDownload";
+import { links, site } from "../config/site";
+
+const socialLinks = [
+  { label: "LinkedIn", href: links.linkedin, icon: BsLinkedin },
+  { label: "GitHub", href: links.github, icon: BsGithub },
+  { label: "Email", href: links.emailCompose, icon: MdOutlineEmail },
+];
 
 export function Header() {
-  const textRef = useRef();
-
-  useEffect(() => {
-    init(textRef.current, {
-      showCursor: true,
-      backDelay: 2000,
-      backSpeed: 70,
-      strings: ["Full Stack Web Developer.", "Problem Solver."],
-    });
-  }, []);
-
   return (
-    <Grid
-      paddingTop={"150px"}
-      maxW={"90%"}
-      id="home"
-      margin={"auto"}
-      gridTemplateColumns={{
-        lg: "repeat(2,1fr)",
-        md: "repeat(1,1fr)",
-        sm: "repeat(1,1fr)",
-      }}
-      gap="30px"
-    >
-      <GridItem display={"flex"} textAlign="left" alignItems={"center"}>
-        <Box>
-          <Heading
-            size={{ lg: "2xl", md: "2xl", sm: "2xl", base: "xl" }}
-            color="rgb(8, 111, 143)"
-            marginBottom={{ lg: "10px" }}
-            fontFamily={"Moon Dance"}
-            fontWeight="bold"
-            _hover={{
-              cursor: "pointer",
-              transform: " scale(1.07)",
-              transition: "all 0.5s ease-in-out",
-            }}
-          >
-            SATAN SHARMA
+    <Box as="section" id="home" className="hero site-section">
+      <Flex className="hero-grid">
+        <Box className="hero-copy">
+          <Text className="section-eyebrow">
+            {site.name} · {site.roleTitle}
+          </Text>
+
+          <Heading as="h1" className="hero-title">
+            {site.headline}
           </Heading>
-          <Heading
-            fontWeight={"normal"}
-            size={{ lg: "lg", md: "lg", sm: "md", base: "md" }}
-            color="rgb(90,90,90)"
-            marginBottom={"16px"}
+
+          <Text className="hero-summary">{site.summary}</Text>
+
+          <Flex
+            className="hero-facts"
+            wrap="wrap"
+            aria-label="Profile highlights"
           >
-            I am a{" "}
-            <span
-              style={{
-                fontSize: "inherit",
-                color: "#c9184a",
-                fontWeight: "bold",
-              }}
-              ref={textRef}
-            ></span>
-          </Heading>
-          <Flex gap={"10px"} wrap={"wrap"}>
-            <Link
-              href="https://drive.google.com/uc?export=download&id=1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz"
-              download={"Satan-Sharma-Resume.pdf"}
-              onClick={() =>
-                window.open(
-                  "https://drive.google.com/file/d/1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz/view?usp=sharing"
-                )
-              }
-              _hover={{ textDecoration: "none" }}
+            <Text>
+              <strong>{site.experienceYears}</strong> years of experience
+            </Text>
+            <Text>{site.location} · Open to global opportunities</Text>
+          </Flex>
+
+          <Flex className="hero-actions" wrap="wrap">
+            <Button as="a" href="#projects" className="button-primary">
+              Explore projects
+            </Button>
+
+            <Button
+              as="a"
+              href={links.resume}
+              target="_blank"
+              rel="noreferrer"
+              onClick={startResumeDownload}
+              className="button-secondary"
             >
-              <Button
-                target={"_blank"}
-                bg={"rgb(1, 75, 97);"}
-                _hover={{ bg: "rgb(14, 129, 165)" }}
-                color="white"
-                variant={"solid"}
-                h="35px"
-                borderRadius="3px"
-                marginBottom={"10px"}
-                fontSize="16px"
+              View &amp; download resume <span aria-hidden="true">↗</span>
+            </Button>
+          </Flex>
+
+          <Flex className="hero-socials" aria-label="Social profiles">
+            {socialLinks.map(({ label, href, icon: Icon }) => (
+              <Link
+                key={label}
+                href={href}
+                aria-label={label}
+                title={label}
+                className="social-link"
+                {...(href.startsWith("http")
+                  ? { target: "_blank", rel: "noreferrer" }
+                  : {})}
               >
-                Resume
-              </Button>
-            </Link>
+                <Icon aria-hidden="true" />
+                <Text>{label}</Text>
+              </Link>
+            ))}
           </Flex>
         </Box>
-      </GridItem>
-      <GridItem>
-        <Image width={"100%"} borderRadius="5px" src={CoderBoy} />
-      </GridItem>
-    </Grid>
+
+        <Box className="hero-portrait">
+          <Box className="portrait-frame">
+            <Image
+              src={ProfileImage}
+              alt={`${site.name}, ${site.roleTitle}`}
+              width="100%"
+              height="100%"
+              objectFit="cover"
+              objectPosition="center 25%"
+              fetchPriority="high"
+            />
+          </Box>
+
+          <Box className="portrait-caption">
+            <Text className="portrait-location">{site.location}</Text>
+            <Text className="portrait-focus">{site.roleTitle}</Text>
+          </Box>
+        </Box>
+      </Flex>
+    </Box>
   );
 }

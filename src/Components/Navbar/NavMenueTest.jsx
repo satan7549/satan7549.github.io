@@ -1,162 +1,129 @@
-import { Link as ScrollLink } from "react-scroll";
+import { useEffect, useState } from "react";
 import {
-  Container,
-  Heading,
-  Text,
-  Flex,
   Box,
   Button,
-  Link,
-  HStack,
-  useDisclosure,
-  Stack,
+  Flex,
+  Heading,
   IconButton,
+  Link,
+  Stack,
 } from "@chakra-ui/react";
 import { CloseIcon, HamburgerIcon } from "@chakra-ui/icons";
+import { startResumeDownload } from "../../Utilities/resumeDownload";
+import { links, navigationLinks, site } from "../../config/site";
 
 const SimpleNav = () => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const name = "<SATAN/>";
-  const Links = ["Home", "About", "Skills", "Projects", "Contact"];
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const sections = Array.from(
+      document.querySelectorAll("main .site-section[id]")
+    );
+
+    if (sections.length === 0) return undefined;
+
+    const updateCurrentSection = () => {
+      const navBottom =
+        document.querySelector(".nav-shell")?.getBoundingClientRect().bottom ??
+        0;
+      const currentSection = sections.reduce(
+        (active, section) =>
+          section.getBoundingClientRect().top <= navBottom ? section : active,
+        sections[0]
+      );
+      const nextHash = `#${currentSection.id}`;
+
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(
+          window.history.state,
+          "",
+          `${window.location.pathname}${window.location.search}${nextHash}`
+        );
+      }
+    };
+
+    window.addEventListener("scroll", updateCurrentSection, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", updateCurrentSection);
+    };
+  }, []);
+
   return (
-    <Container
-      shadow={"rgba(43, 64, 70, 0.14) 0px 12px 32px"}
-      maxW={"100%"}
-      position="fixed"
-      backdropFilter={"blur(10px)"}
-      color="rgb(1, 75, 97)"
-      padding={"20px 40px"}
-      top="0px"
-      margin={"auto"}
-      left="0px"
-      zIndex={"10"}
-    >
-      <Flex justifyContent={"space-between"} width={"100%"}>
-        <Box _hover={{ cursor: "pointer" }}>
-          <ScrollLink
-            to="home"
-            smooth={true}
-            duration={1000}
-            spy={false}
-            hashSpy={true}
-            activeClass="active"
-          >
-            <Heading fontFamily={"Moon Dance"} fontSize="40px">
-              {name}
-            </Heading>
-          </ScrollLink>
-        </Box>
-        {/* <Flex
-          justifyContent={"space-around"}
-          gap={"20px"}
-          width="40%"
-          fontSize={"20px"}
-          fontWeight="500"
-        > */}
-        <HStack
-          as={"nav"}
-          spacing={6}
-          display={{ base: "none", md: "flex" }}
-          //   border={"1px solid red"}
+    <Box as="header" className="nav-shell">
+      <Flex className="nav-inner">
+        <Link href="#main-content" className="skip-link">
+          Skip to main content
+        </Link>
+        <Link
+          href="#home"
+          className="nav-brand"
+          aria-label={`${site.name} home`}
         >
-          {Links.map((link) => (
-            <ScrollLink
-              to={link[0].toLowerCase() + link.slice(1)}
-              smooth={true}
-              duration={1000}
-              spy={true}
-              hashSpy={true}
-              //   activeClass="active"
-              key={link}
-            >
-              <Text
-                fontSize={"20px"}
-                fontWeight="500"
-                _hover={{ borderBottom: "5px solid", cursor: "pointer" }}
-              >
-                {link}
-              </Text>
-            </ScrollLink>
+          <Heading as="span">{site.name}</Heading>
+        </Link>
+
+        <Box as="nav" aria-label="Primary navigation" className="desktop-nav">
+          {navigationLinks.map(({ label, target }) => (
+            <Link key={target} href={`#${target}`} className="nav-link">
+              {label}
+            </Link>
           ))}
-          <Link
-            href="https://drive.google.com/uc?export=download&id=1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz"
-            download={"fw20_0536-Satan-Sharma-Resume.pdf"}
-            onClick={() =>
-              window.open(
-                "https://drive.google.com/file/d/1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz/view?usp=sharing"
-              )
-            }
-            _hover={{ textDecoration: "none" }}
+          <Button
+            as="a"
+            href={links.resume}
+            target="_blank"
+            rel="noreferrer"
+            onClick={startResumeDownload}
+            className="button-nav"
           >
-            <Button
-              bg={"rgb(1, 75, 97);"}
-              _hover={{ bg: "rgb(14, 129, 165)" }}
-              color="white"
-              h="30px"
-              variant={"solid"}
-            >
-              Resume
-            </Button>
-          </Link>
-        </HStack>
-        {/* </Flex> */}
+            Resume <span aria-hidden="true">↗</span>
+          </Button>
+        </Box>
+
         <IconButton
-          size={"lg"}
-          bg={"transparent"}
-          icon={isOpen ? <CloseIcon /> : <HamburgerIcon w={"80%"} h={"80%"} />}
-          aria-label={"Open Menu"}
-          variant={"unstyled"}
-          display={{ md: "none" }}
-          onClick={isOpen ? onClose : onOpen}
+          className="menu-toggle"
+          aria-label={isOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-navigation"
+          icon={isOpen ? <CloseIcon /> : <HamburgerIcon />}
+          onClick={() => setIsOpen((open) => !open)}
         />
       </Flex>
-      {isOpen ? (
-        <Box p={4} display={{ md: "none" }}>
-          <Stack as={"nav"} spacing={3}>
-            {Links.map((link) => (
-              <ScrollLink
-                // activeClass="active"
-                to={link[0].toLowerCase() + link.slice(1)}
-                smooth={true}
-                duration={1000}
-                spy={true}
-                hashSpy={true}
-                key={link}
-                onClick={() => onClose()}
-              >
-                <Text
-                  fontSize={"md"}
-                  fontWeight="semibold"
-                  _hover={{ fontSize: "lg", cursor: "pointer" }}
-                >
-                  {link}
-                </Text>
-              </ScrollLink>
-            ))}
+
+      {isOpen && (
+        <Stack
+          as="nav"
+          id="mobile-navigation"
+          aria-label="Mobile navigation"
+          className="mobile-nav"
+        >
+          {navigationLinks.map(({ label, target }) => (
             <Link
-              href="https://drive.google.com/uc?export=download&id=1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz"
-              download={"fw20_0536-Satan-Sharma-Resume.pdf"}
-              onClick={() =>
-                window.open(
-                  "https://drive.google.com/file/d/1sowK1pxE64cbONKcaB1Etc6JnvvMwJwz/view?usp=sharing"
-                )
-              }
-              _hover={{ textDecoration: "none" }}
+              key={target}
+              href={`#${target}`}
+              className="nav-link"
+              onClick={() => setIsOpen(false)}
             >
-              <Button
-                bg={"rgb(1, 75, 97);"}
-                _hover={{ bg: "rgb(14, 129, 165)" }}
-                color="white"
-                h="30px"
-                variant={"solid"}
-              >
-                Resume
-              </Button>
+              {label}
             </Link>
-          </Stack>
-        </Box>
-      ) : null}
-    </Container>
+          ))}
+          <Button
+            as="a"
+            href={links.resume}
+            target="_blank"
+            rel="noreferrer"
+            className="button-nav"
+            onClick={() => {
+              startResumeDownload();
+              setIsOpen(false);
+            }}
+          >
+            Resume <span aria-hidden="true">↗</span>
+          </Button>
+        </Stack>
+      )}
+    </Box>
   );
 };
 

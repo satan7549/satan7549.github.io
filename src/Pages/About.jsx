@@ -1,78 +1,25 @@
-import {
-  Box,
-  Container,
-  Grid,
-  GridItem,
-  Heading,
-  Image,
-  Text,
-} from "@chakra-ui/react";
-import Profile_Img from "../Utilities/My_Img.png";
+import { Box, Heading, Text } from "@chakra-ui/react";
+import { site } from "../config/site";
 
-export const About = () => {
-  return (
-    <Container maxW={"90%"} id="about" paddingTop={"120px"}>
-      <Heading textAlign={"center"} size={"2xl"} color="rgb(14, 36, 49)">
-        About
-      </Heading>
-      <br />
-      <br />
-      <Grid
-        margin={"auto"}
-        gridTemplateColumns={{
-          lg: "repeat(2,1fr)",
-          md: "repeat(1,1fr)",
-          sm: "repeat(1,1fr)",
-        }}
-        gap={"50px"}
-        p={4}
-        borderRadius="10px"
-        boxShadow={"rgba(0, 0, 0, 0.24) 0px 3px 8px"}
-      >
-        <GridItem>
-          <Image
-            margin={"auto"}
-            width={{ lg: "65%", md: "60%", sm: "100%" }}
-            borderRadius={"10px"}
-            backdropFilter={"blur(2px)"}
-            src={Profile_Img}
-          />
-        </GridItem>
-        <GridItem
-          display={"flex"}
-          textAlign={{
-            lg: "left",
-            md: "justify",
-            sm: "justify",
-            base: "justify",
-          }}
-        >
-          <Box margin={"auto"}>
-            <Heading
-              fontSize={{ lg: "25px", md: "25px", sm: "20px" }}
-              textAlign={{
-                lg: "left",
-                md: "center",
-                sm: "center",
-                base: "center",
-              }}
-              color="rgb(14, 36, 49)"
-            >
-              Hi ,👋 I am Satan Kumar Sharma
-            </Heading>
-            <Text
-              mt={4}
-              fontStyle="italic"
-              fontSize={{ lg: "22px", md: "18px", sm: "16px" }}
-            >
-              Full Stack Web Developer specializing in MERN stack, dedicated to
-              developing creative web applications that enhance user
-              experiences. The skilled, attentive, and collaborative developer
-              is always ready to learn something new and strengthen skills.
-            </Text>
-          </Box>
-        </GridItem>
-      </Grid>
-    </Container>
-  );
-};
+export const About = () => (
+  <Box as="section" id="about" className="site-section about-section">
+    <Text className="section-eyebrow">About</Text>
+    <Heading as="h2" className="section-title">
+      {site.aboutHeadline}
+    </Heading>
+    <Text className="section-description">
+      I’m {site.name}, a {site.roleTitle} who enjoys building products, solving
+      engineering challenges, and turning ideas into reliable applications. Over
+      the past {site.experienceYears} years, I've worked across the software
+      development lifecycle — from understanding requirements and designing
+      solutions to implementation, API integration, and delivering
+      production-ready features. I value clean architecture, maintainable code,
+      and thoughtful engineering decisions that make products easier to build,
+      scale, and evolve.
+    </Text>
+    <Text className="about-location">
+      {site.location} <span aria-hidden="true">·</span> Open to Frontend,
+      Backend & Full-Stack opportunities
+    </Text>
+  </Box>
+);

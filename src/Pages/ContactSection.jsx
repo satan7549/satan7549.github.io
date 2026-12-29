@@ -1,185 +1,277 @@
+import { useState } from "react";
 import {
-  FormControl,
-  FormLabel,
-  Grid,
+  Box,
   Button,
-  GridItem,
-  Image,
+  FormControl,
+  FormErrorMessage,
+  FormLabel,
+  Heading,
   Input,
   InputGroup,
   InputLeftElement,
-  Textarea,
-  VStack,
-  Container,
-  Heading,
-  Flex,
-  Icon,
-  Text,
   SimpleGrid,
+  Text,
+  Textarea,
 } from "@chakra-ui/react";
-import React from "react";
-import { EmailIcon, PhoneIcon } from "@chakra-ui/icons";
 import { BsPerson } from "react-icons/bs";
 import { MdOutlineEmail } from "react-icons/md";
 import ContactIcon from "../Components/ContactIcons";
-import ContactSectionImage from "../Utilities/ContactSection_Img.png";
+import { startResumeDownload } from "../Utilities/resumeDownload";
+import { links, site } from "../config/site";
+
+const getEmailValidationError = (value, nativeValid = true) => {
+  const email = value.trim();
+  const atIndex = email.indexOf("@");
+
+  if (!email) return "Enter your email address.";
+  if (!nativeValid) return "Enter a valid email address.";
+  if (
+    email.length > 254 ||
+    atIndex <= 0 ||
+    atIndex !== email.lastIndexOf("@")
+  ) {
+    return "Enter a valid email address.";
+  }
+
+  const localPart = email.slice(0, atIndex);
+  const domain = email.slice(atIndex + 1);
+  const domainLabels = domain.split(".");
+  const validDomainLabel = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+
+  if (
+    localPart.length > 64 ||
+    /[\s@]/.test(localPart) ||
+    localPart.startsWith(".") ||
+    localPart.endsWith(".") ||
+    localPart.includes("..") ||
+    domain.length > 253 ||
+    domainLabels.length < 2 ||
+    domainLabels.some(
+      (label) => label.length > 63 || !validDomainLabel.test(label),
+    ) ||
+    domainLabels[domainLabels.length - 1].length < 2
+  ) {
+    return "Enter a valid email address.";
+  }
+
+  return "";
+};
 
 const ContactSection = () => {
+  const [submissionStatus, setSubmissionStatus] = useState("idle");
+  const [emailError, setEmailError] = useState("");
+  const isSubmitting = submissionStatus === "sending";
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const emailInput = form.querySelector('input[name="email"]');
+    const validationError = getEmailValidationError(
+      emailInput.value,
+      emailInput.checkValidity(),
+    );
+
+    if (validationError) {
+      setEmailError(validationError);
+      emailInput.focus();
+      return;
+    }
+
+    emailInput.value = emailInput.value.trim();
+    setEmailError("");
+    setSubmissionStatus("sending");
+
+    try {
+      const response = await fetch(links.contactFormAjax, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
+      });
+      const result = await response.json();
+
+      if (!response.ok || ![true, "true"].includes(result.success)) {
+        setSubmissionStatus("error");
+        return;
+      }
+
+      form.reset();
+      setSubmissionStatus("success");
+    } catch {
+      setSubmissionStatus("error");
+    }
+  };
+
   return (
-    <Container maxW={"90%"} id="contact" paddingTop={"120px"} pb={"50px"}>
-      <Heading textAlign={"center"} size={"2xl"} color="rgb(14, 36, 49)">
-        Contact
+    <Box as="section" id="contact" className="site-section contact-section">
+      <Text className="section-eyebrow">Get in touch</Text>
+      <Heading as="h2" className="section-title">
+        Let’s build something useful.
       </Heading>
-      <br />
-      <br />
-      <Grid
-        maxW={"100%"}
-        margin={"auto"}
-        gridTemplateColumns={{
-          lg: "repeat(2,1fr)",
-          md: "repeat(2,1fr)",
-          sm: "repeat(1,1fr)",
-          base: "repeat(1,1fr)",
-        }}
-        gap="30px"
-        justifyContent={"center"}
-        alignItems={"center"}
+      <Text className="section-description">
+        Have a role or project in mind? I’d be glad to hear from you.
+      </Text>
+
+      <SimpleGrid
+        className="contact-grid"
+        columns={{ base: 1, md: 2 }}
+        spacing={8}
       >
-        <GridItem height="full" p={"20px"}>
-          <Image
-            width={"100%"}
-            height="full"
-            borderRadius="5px"
-            src={ContactSectionImage}
-          />
-        </GridItem>
-        <GridItem
-          p={"20px"}
-          borderRadius={"10px"}
-          boxShadow={"rgba(0, 0, 0, 0.24) 0px 3px 8px"}
-        >
-          <VStack spacing={4}>
-            <Heading
-              fontFamily={"Moon Dance"}
-              fontSize={{
-                lg: "4xl",
-                base: "2xl",
-                md: "3xl",
-              }}
-            >
-              Get in Touch
-            </Heading>
-
-            <SimpleGrid
-              boxShadow={"rgba(100, 100, 111, 0.2) 0px 7px 29px 0px"}
-              padding="10px"
-              borderRadius={"5px"}
-              cursor="pointer"
-              gridTemplateColumns={{ lg: "repeat(2,1fr)" }}
-              gridTemplateRows="auto"
-              gap={"10px"}
-            >
-              <GridItem>
-                <Flex alignItems={"center"} gap={"10px"}>
-                  <Icon
-                    _hover={{
-                      color: "rgb(9,97,184)",
-                      cursor: "pointer",
-                      transform: " scale(1.4)",
-                      transition: "all 0.5s ease-in-out",
-                    }}
-                    as={PhoneIcon}
-                  />
-                  <Text fontSize={{ lg: "xl", md: "lg", sm: "sm", base: "sm" }}>
-                    +918982385903
-                  </Text>
-                </Flex>
-              </GridItem>
-              <GridItem
-                display={"flex"}
-                alignItems={"center"}
-                flexDir="row"
-                gap={"10px"}
-              >
-                <Flex alignItems={"center"} gap={"10px"}>
-                  <Icon
-                    _hover={{
-                      color: "rgb(234,67,53)",
-                      cursor: "pointer",
-                      transform: " scale(1.2)",
-                      transition: "all 0.5s ease-in-out",
-                    }}
-                    as={EmailIcon}
-                  />
-                  <Text fontSize={{ lg: "xl", md: "lg", sm: "sm", base: "sm" }}>
-                    satansharma7549@gmail.com
-                  </Text>
-                </Flex>
-              </GridItem>
-            </SimpleGrid>
-            <ContactIcon border={"1px solid red"} />
-            <form
-              style={{ width: "100%" }}
-              target="_blank"
-              action="https://formsubmit.co/5957675535b8962e3e2f31f2638049c1"
-              method="POST"
-            >
-              <FormControl isRequired>
-                <FormLabel>Name</FormLabel>
-                <InputGroup>
-                  <InputLeftElement children={<BsPerson />} />
-                  <Input
-                    type="text"
-                    _hover={{ borderColor: "black" }}
-                    name="name"
-                    placeholder="Your Name"
-                  />
-                </InputGroup>
-              </FormControl>
-              <FormControl isRequired>
-                <FormLabel>Email</FormLabel>
-
-                <InputGroup>
-                  <InputLeftElement children={<MdOutlineEmail />} />
-                  <Input
-                    type="email"
-                    _hover={{ borderColor: "black" }}
-                    name="email"
-                    placeholder="Your Email"
-                  />
-                </InputGroup>
-              </FormControl>
-
-              <FormControl isRequired>
-                <FormLabel>Message</FormLabel>
-
-                <Textarea
-                  _hover={{ borderColor: "black" }}
-                  name="message"
-                  placeholder="Your Message"
-                  rows={3}
-                  resize="none"
+        <Box className="contact-details">
+          <Heading as="h3" className="card-title">
+            Contact details
+          </Heading>
+          <Text>
+            <strong>Email</strong>
+            <a href={links.emailCompose} target="_blank" rel="noreferrer">
+              {site.email}
+            </a>
+          </Text>
+          <Text>
+            <strong>Phone</strong>
+            <a href={`tel:${site.phone.replace(/\s+/g, "")}`}>{site.phone}</a>
+          </Text>
+          <Text>
+            <strong>Portfolio</strong>
+            <a href={site.portfolioUrl}>{site.portfolioUrl}</a>
+          </Text>
+          <ContactIcon />
+        </Box>
+        <Box className="contact-form-card">
+          <form
+            action={links.contactForm}
+            method="POST"
+            target="_blank"
+            onSubmit={handleSubmit}
+          >
+            <input
+              type="hidden"
+              name="_subject"
+              value="New message from your portfolio"
+            />
+            <input type="hidden" name="_template" value="table" />
+            <FormControl isRequired>
+              <FormLabel htmlFor="contact-name">Name</FormLabel>
+              <InputGroup>
+                <InputLeftElement pointerEvents="none" aria-hidden="true">
+                  <BsPerson />
+                </InputLeftElement>
+                <Input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  required
+                  autoComplete="name"
+                  placeholder="Your name"
                 />
-              </FormControl>
-              <Button
-                mt={2}
-                type="submit"
-                bg={"rgb(1, 75, 97)"}
-                _hover={{ bg: "rgb(14, 129, 165)" }}
-                color="white"
-                variant={"solid"}
-                h="40px"
-                borderRadius="3px"
-                marginBottom={"10px"}
-                fontSize="16px"
-              >
-                Send Message
-              </Button>
-            </form>
-          </VStack>
-        </GridItem>
-      </Grid>
-    </Container>
+              </InputGroup>
+            </FormControl>
+            <FormControl isRequired isInvalid={Boolean(emailError)} mt={4}>
+              <FormLabel htmlFor="contact-email">Email</FormLabel>
+              <InputGroup>
+                <InputLeftElement pointerEvents="none" aria-hidden="true">
+                  <MdOutlineEmail />
+                </InputLeftElement>
+                <Input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  required
+                  maxLength={254}
+                  autoComplete="email"
+                  placeholder="Your email"
+                  aria-describedby={
+                    emailError ? "contact-email-error" : undefined
+                  }
+                  onBlur={(event) => {
+                    const email = event.currentTarget.value.trim();
+                    event.currentTarget.value = email;
+
+                    if (!email) {
+                      setEmailError("");
+                      return;
+                    }
+
+                    setEmailError(
+                      getEmailValidationError(
+                        email,
+                        event.currentTarget.validity.valid,
+                      ),
+                    );
+                  }}
+                  onInvalid={(event) =>
+                    setEmailError(
+                      event.currentTarget.validity.valueMissing
+                        ? "Enter your email address."
+                        : "Enter a valid email address.",
+                    )
+                  }
+                  onChange={() => {
+                    if (emailError) setEmailError("");
+                  }}
+                />
+              </InputGroup>
+              <FormErrorMessage id="contact-email-error">
+                {emailError}
+              </FormErrorMessage>
+            </FormControl>
+            <FormControl isRequired mt={4}>
+              <FormLabel htmlFor="contact-message">Message</FormLabel>
+              <Textarea
+                id="contact-message"
+                name="message"
+                required
+                placeholder="How can I help?"
+                rows={5}
+                resize="vertical"
+              />
+            </FormControl>
+            <Button
+              type="submit"
+              className="button-primary"
+              mt={5}
+              width="full"
+              isLoading={isSubmitting}
+              loadingText="Sending"
+            >
+              Send message
+            </Button>
+          </form>
+          {submissionStatus === "success" && (
+            <Text
+              role="status"
+              aria-live="polite"
+              mt={4}
+              color="var(--success)"
+            >
+              Thanks, your message was sent. I’ll be in touch soon.
+            </Text>
+          )}
+          {submissionStatus === "error" && (
+            <Text role="alert" mt={4} color="#ff9b9b">
+              Your message could not be sent. Please try again or{" "}
+              <a href={links.emailCompose} target="_blank" rel="noreferrer">
+                email me directly
+              </a>
+              .
+            </Text>
+          )}
+        </Box>
+      </SimpleGrid>
+      <Box className="contact-resume-link">
+        <Text>Prefer a quick overview?</Text>
+        <Button
+          as="a"
+          href={links.resume}
+          target="_blank"
+          rel="noreferrer"
+          onClick={startResumeDownload}
+          variant="link"
+          color="var(--accent)"
+        >
+          View &amp; download my resume <span aria-hidden="true">↗</span>
+        </Button>
+      </Box>
+    </Box>
   );
 };
 

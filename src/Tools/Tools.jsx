@@ -1,72 +1,49 @@
-import { Box, Container, Heading, HStack } from "@chakra-ui/react";
-import styles from "../Styles/SkillsSection.module.css";
-import React from "react";
-import { SkillCard } from "../Pages/Skills/SkillCard";
-import { SiJson, SiNpm, SiPostman, SiVisualstudio } from "react-icons/si";
+import { Box, Heading, Text } from "@chakra-ui/react";
+import { BsGithub } from "react-icons/bs";
 import { FaGitAlt } from "react-icons/fa";
+import { SiJenkins, SiPostman, SiWebpack } from "react-icons/si";
 
-const Tools = () => {
-  return (
-    <Container paddingTop={"120px"} maxW={"90%"} id="skills">
-      <Heading textAlign={"center"} size={"2xl"} color="rgb(14, 36, 49)">
-        Tools
-      </Heading>
-      <br />
-      <HStack
-        display={{ lg: "flex", md: "flex", sm: "grid", base: "grid" }}
-        gap="10px"
-        justifyContent={"center"}
-        gridTemplateColumns={"repeat(2,1fr)"}
-        flexWrap={{ lg: "wrap", md: "wrap", sm: "nowrap" }}
-      >
-        <Box width={{ lg: "170px", md: "170px" }}>
-          <SkillCard
-            hover={"rgba(94, 211, 243, 0.4) 0px 5px 20px 2px"}
-            skill="VS Code"
-            icon={
-              <SiVisualstudio
-                className={`${styles.skillIcon} ${styles.SkillCard} ${styles.reactIcon}`}
-              />
-            }
-          />
+const toolGroups = [
+  {
+    title: "Tools & platforms",
+    tools: [
+      { name: "Git", icon: FaGitAlt },
+      { name: "GitHub", icon: BsGithub },
+      { name: "Jenkins", icon: SiJenkins },
+      { name: "Webpack", icon: SiWebpack },
+      { name: "Postman", icon: SiPostman },
+    ],
+  },
+  {
+    title: "AI development tools",
+    tools: [{ name: "GitHub Copilot" }],
+  },
+];
+
+const Tools = () => (
+  <Box as="section" id="tools" className="site-section compact-section">
+    <Text className="section-eyebrow">Workflow</Text>
+    <Heading as="h2" className="section-title">
+      Tools & platforms
+    </Heading>
+    <Box className="tools-groups">
+      {toolGroups.map(({ title, tools }) => (
+        <Box key={title} className="tools-group">
+          <Heading as="h3" className="card-title">
+            {title}
+          </Heading>
+          <Box className="tool-grid">
+            {tools.map(({ name, icon: ToolIcon }) => (
+              <Box key={name} className="tool-card">
+                {ToolIcon && <ToolIcon aria-hidden="true" size={20} />}
+                <Text>{name}</Text>
+              </Box>
+            ))}
+          </Box>
         </Box>
-        <Box width={{ lg: "170px", md: "170px" }}>
-          <SkillCard
-            hover={"rgba(232, 78, 49, 0.4) 0px 10px 20px 4px"}
-            skill="Npm"
-            icon={<SiNpm className={`${styles.skillIcon} ${styles.gitIcon}`} />}
-          />
-        </Box>
-        <Box width={{ lg: "170px", md: "170px" }}>
-          <SkillCard
-            hover={"rgba(232, 78, 49, 0.4) 0px 10px 20px 4px"}
-            skill="Git"
-            icon={
-              <FaGitAlt className={`${styles.skillIcon} ${styles.gitIcon}`} />
-            }
-          />
-        </Box>
-        <Box width={{ lg: "170px", md: "170px" }}>
-          <SkillCard
-            hover={"rgba(232, 78, 49, 0.4) 0px 10px 20px 4px"}
-            skill="Postman"
-            icon={
-              <SiPostman className={`${styles.skillIcon} ${styles.gitIcon}`} />
-            }
-          />
-        </Box>
-        <Box width={{ lg: "170px", md: "170px" }}>
-          <SkillCard
-            hover={"rgba(232, 78, 49, 0.4) 0px 10px 20px 4px"}
-            skill="JSON"
-            icon={
-              <SiJson className={`${styles.skillIcon} ${styles.gitIcon}`} />
-            }
-          />
-        </Box>
-      </HStack>
-    </Container>
-  );
-};
+      ))}
+    </Box>
+  </Box>
+);
 
 export default Tools;

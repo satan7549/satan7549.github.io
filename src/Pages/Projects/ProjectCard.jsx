@@ -1,150 +1,133 @@
 import { BsGithub, BsLink45Deg } from "react-icons/bs";
 import {
-  Heading,
-  Icon,
-  Button,
-  Text,
-  HStack,
-  Flex,
   Box,
-  useMediaQuery,
-  VStack,
-  Link,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  Icon,
+  Image,
+  Text,
 } from "@chakra-ui/react";
+import styles from "../../Styles/ProjectsSection.module.css";
 
 export function ProjectCard({ name, img, git, link, stacks, about }) {
-  const [isMobile] = useMediaQuery("(max-width: 767px)");
   return (
     <Box
-      width="100%"
-      height={isMobile ? "100%" : "90%"}
-      display={"flex"}
-      justifyContent="flex-end"
-      flexDir={"column"}
-      borderRadius={"10px"}
-      padding="none"
-      textAlign={"center"}
-      boxShadow="rgba(50, 50, 105, 0.25) 0px 2px 10px 0px,rgba(0, 0, 0, 0.05) 0px 1px 1px 0px"
-      backgroundImage={img}
-      bgPos="top"
-      bgSize="100%"
-      bgBlendMode=""
-      backgroundRepeat="no-repeat"
+      h="full"
+      display="flex"
+      flexDirection="column"
+      role="group"
+      overflow="hidden"
+      border="1px solid"
+      borderColor="var(--line)"
+      borderRadius="18px"
+      bg="var(--surface)"
+      boxShadow="0 14px 40px rgba(0,0,0,0.18)"
+      transition="transform 0.2s ease, box-shadow 0.2s ease"
+      _hover={{
+        transform: "translateY(-5px)",
+        boxShadow: "0 22px 50px rgba(0,0,0,0.3)",
+      }}
     >
-      <Box
-        marginTop={isMobile ? "40%" : "50%"}
-        backdropFilter={"blur(5px)"}
-        padding={isMobile ? "5px" : "20px"}
-        bg={"rgba(255,255,255,0.7)"}
-        margin="none"
-        borderBottomRadius={"10px"}
-        boxShadow="rgba(0, 0, 0, 0.24) 0px 3px 8px"
-      >
+      <Box aspectRatio={16 / 9} overflow="hidden" bg="var(--surface-raised)">
+        <Image
+          src={img}
+          alt={`${name} project preview`}
+          w="full"
+          h="full"
+          objectFit="cover"
+          objectPosition="top"
+          loading="lazy"
+          transition="transform 0.35s ease"
+          _groupHover={{ transform: "scale(1.03)" }}
+        />
+      </Box>
+
+      <Flex flex="1" direction="column" p={{ base: 5, md: 6 }}>
         <Heading
-          color={"rgb(14, 36, 49)"}
-          size={{ lg: "lg", md: "md", sm: "md", base: "md" }}
+          as="h3"
+          fontFamily="Space Grotesk"
+          fontSize={{ base: "lg", md: "xl" }}
+          color="var(--text)"
+          mb={2}
         >
           {name}
         </Heading>
-        <br />
-        {isMobile ? (
-          <VStack>
-            <HStack display={"flex"} justifyContent={"center"} flexWrap="wrap">
-              {stacks.map((stack, i) => (
-                <Box
-                  key={i}
-                  transition=" all 0.2s ease-in-out"
-                  _hover={{ transform: " scale(1.1)", transition: "0.8s" }}
-                  gap={"20px"}
-                >
-                  {stack}
-                </Box>
-              ))}
-            </HStack>
-            <HStack
-              display={"flex"}
-              justifyContent={{ lg: "space-around", sm: "center" }}
-            >
-              <Link
-                target={"_blank"}
-                href={link}
-                _hover={{ textDecoration: "none" }}
-              >
-                <Button
-                  bg={"rgb(8, 111, 143)"}
-                  color="white"
-                  _hover={{ bg: "rgb(14, 129, 165)" }}
-                >
-                  <Icon as={BsLink45Deg} />
-                  <Text paddingLeft={"10px"}>Demo</Text>
-                </Button>
-              </Link>
-              <Link
-                target={"_blank"}
-                href={git}
-                _hover={{ textDecoration: "none" }}
-              >
-                <Button
-                  _hover={{ bg: "rgb(14, 129, 165)" }}
-                  bg={"rgb(8, 111, 143)"}
-                  color="white"
-                >
-                  <Icon as={BsGithub} />
-                  <Text paddingLeft={"10px"}>Code</Text>
-                </Button>
-              </Link>
-            </HStack>
-          </VStack>
-        ) : (
-          <Flex
-            justifyContent={"space-evenly"}
-            flexDir={isMobile ? "column" : "row"}
-          >
-            <Link
-              target={"_blank"}
-              href={git}
-              _hover={{ textDecoration: "none" }}
-            >
-              <Button
-                _hover={{ bg: "rgb(14, 129, 165)" }}
-                bg={"rgb(8, 111, 143)"}
-                color="white"
-              >
-                <Icon as={BsGithub} />
-                <Text paddingLeft={"10px"}>Code</Text>
-              </Button>
-            </Link>
-            <HStack display={"flex"} justifyContent={"center"} flexWrap="wrap">
-              {stacks.map((stack, i) => (
-                <Box
-                  key={i}
-                  transition=" all 0.2s ease-in-out"
-                  _hover={{ transform: " scale(1.1)", transition: "0.8s" }}
-                >
-                  {stack}
-                </Box>
-              ))}
-            </HStack>
-            <Link
-              target={"_blank"}
-              href={link}
-              _hover={{ textDecoration: "none" }}
-            >
-              <Button
-                bg={"rgb(8, 111, 143)"}
-                color="white"
-                _hover={{ bg: "rgb(14, 129, 165)" }}
-              >
-                <Icon as={BsLink45Deg} />
-                <Text paddingLeft={"10px"}>Demo</Text>
-              </Button>
-            </Link>
-          </Flex>
-        )}
+        <Text
+          color="var(--muted)"
+          fontSize={{ base: "sm", md: "md" }}
+          lineHeight="1.7"
+          textAlign="left"
+          noOfLines={3}
+        >
+          {about}
+        </Text>
 
-        <br />
-        <Text textAlign={"justify"} fontSize={{ lg: "2xl", md: "2xl", sm: "sm" }} p={2} >{about}</Text>
-      </Box>
+        <HStack
+          mt={4}
+          spacing={3}
+          align="center"
+          flexWrap="wrap"
+          rowGap={3}
+        >
+          {stacks.map(({ name: stackName, icon: StackIcon }) => (
+            <Box
+              key={`${name}-${stackName}`}
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
+              minW="56px"
+              p={2}
+              borderRadius="10px"
+              bg="var(--surface-raised)"
+              fontSize="xs"
+              color="var(--muted)"
+              textAlign="center"
+            >
+              <StackIcon className={styles.stackIcon} aria-hidden="true" />
+              <Text>{stackName}</Text>
+            </Box>
+          ))}
+        </HStack>
+
+        <Flex
+          mt="auto"
+          pt={5}
+          gap={3}
+          borderTop="1px solid"
+          borderColor="var(--line)"
+        >
+          <Button
+            as="a"
+            href={git}
+            target="_blank"
+            rel="noreferrer"
+            flex="1"
+            variant="outline"
+            borderColor="var(--line)"
+            color="var(--text)"
+            leftIcon={<Icon as={BsGithub} />}
+            _hover={{ borderColor: "var(--accent)", color: "var(--accent)", bg: "var(--accent-surface)" }}
+          >
+            Code
+          </Button>
+          <Button
+            as="a"
+            href={link}
+            target="_blank"
+            rel="noreferrer"
+            flex="1"
+            bg="var(--accent)"
+            color="var(--page)"
+            leftIcon={<Icon as={BsLink45Deg} />}
+            _hover={{ bg: "var(--accent-strong)" }}
+          >
+            Live demo
+          </Button>
+        </Flex>
+      </Flex>
     </Box>
   );
 }

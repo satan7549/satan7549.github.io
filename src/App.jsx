@@ -1,35 +1,34 @@
-import { Container } from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import "./App.css";
 import { Header } from "./Components/Header";
-// import Navbar from "./Components/Navbar/Navbar";
 import { About } from "./Pages/About";
+import Experience from "./Pages/Experience";
+import Awards from "./Pages/Awards";
+import Education from "./Pages/Education";
 import ContactSection from "./Pages/ContactSection";
 import GithubStatus from "./Pages/GithubStatus";
 import { ProjectsSection } from "./Pages/Projects/ProjectSection";
 import SkillsSection from "./Pages/Skills/SkillsSection";
 import Tools from "./Tools/Tools";
-import Bg_img from "./Utilities/BG_Img.jpeg";
 import SimpleNav from "./Components/Navbar/NavMenueTest";
 
 function App() {
   return (
-    <Container
-      className="main_container"
-      bgImage={Bg_img}
-      // bgColor={"#eaf4f4"}
-      bgSize="100%"
-      maxW={"100%"}
-    >
-      {/* <Navbar /> */}
+    <Box className="main_container">
       <SimpleNav />
-      <Header />
-      <About />
-      <SkillsSection />
-      <Tools />
-      <ProjectsSection />
-      <GithubStatus />
-      <ContactSection />
-    </Container>
+      <Box as="main" id="main-content">
+        <Header />
+        <About />
+        <Experience />
+        <Awards />
+        <SkillsSection />
+        <Tools />
+        <ProjectsSection />
+        <GithubStatus />
+        <Education />
+        <ContactSection />
+      </Box>
+    </Box>
   );
 }
 

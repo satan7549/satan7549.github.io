@@ -1,69 +1,47 @@
-import React from "react";
-import { IconButton, Link, Stack } from "@chakra-ui/react";
+import { IconButton, Stack } from "@chakra-ui/react";
 import { MdOutlineEmail } from "react-icons/md";
 import { BsGithub, BsLinkedin } from "react-icons/bs";
+import { links } from "../config/site";
 
 const ContactIcon = () => {
   return (
     <Stack
       align="center"
-      justify="space-around"
-      direction={{ base: "row" }}
-      spacing={{ base: 6, md: 8, lg: 20 }}
+      justify="flex-start"
+      direction="row"
+      spacing={3}
+      className="contact-socials"
     >
-      <Link
-        href="https://mail.google.com/mail/u/0/?fs=1&to=satansharma7549@gmail.com&tf=cm"
-        target={"_blank"}
-      >
-        <IconButton
-          aria-label="email"
-          _hover={{
-            color: "rgb(234,67,53)",
-            cursor: "pointer",
-            transform: " scale(1.2)",
-            transition: "all 0.5s ease-in-out",
-          }}
-          variant="ghost"
-          size="lg"
-          fontSize="3xl"
-          icon={<MdOutlineEmail size="28px" />}
-          isRound
-        />
-      </Link>
-      <Link href="https://github.com/satan7549" target={"_blank"}>
-        <IconButton
-          aria-label="github"
-          _hover={{
-            color: "rgb(36,41,47)",
-            cursor: "pointer",
-            transform: " scale(1.2)",
-            transition: "all 0.5s ease-in-out",
-          }}
-          variant="ghost"
-          size="lg"
-          fontSize="3xl"
-          icon={<BsGithub size="28px" />}
-          isRound
-        />
-      </Link>
-      <Link
-        href="https://www.linkedin.com/in/satansharma-7549/"
-        target={"_blank"}
-      >
-        <IconButton
-          aria-label="linkedin"
-          _hover={{
-            color: "rgb(9,97,184)",
-            cursor: "pointer",
-            transform: " scale(1.2)",
-            transition: "all 0.5s ease-in-out",
-          }}
-          variant="ghost"
-          size="lg"
-          icon={<BsLinkedin size="28px" />}
-          isRound
-        />
-      </Link>
+      <IconButton
+        as="a"
+        href={links.emailCompose}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Email"
+        title="Email"
+        variant="ghost"
+        icon={<MdOutlineEmail size="22px" />}
+      />
+      <IconButton
+        as="a"
+        href={links.github}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="GitHub"
+        title="GitHub"
+        variant="ghost"
+        icon={<BsGithub size="20px" />}
+      />
+      <IconButton
+        as="a"
+        href={links.linkedin}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="LinkedIn"
+        title="LinkedIn"
+        variant="ghost"
+        icon={<BsLinkedin size="20px" />}
+      />
     </Stack>
   );
 };
